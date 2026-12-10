@@ -63,6 +63,16 @@ def activar_remitente(rid: int, datos: schemas.RemitenteActivoIn, u=Depends(segu
     return r
 
 
+@router.delete("/remitentes/{rid}", status_code=204)
+def eliminar_remitente(rid: int, u=Depends(seguridad.usuario_actual), db: Session = Depends(get_db)):
+    r = db.query(models.Remitente).filter_by(id=rid, usuario_id=u.id).first()
+    if not r:
+        raise HTTPException(404, "Remitente no encontrado")
+    db.delete(r)
+    db.commit()
+    return Response(status_code=204)
+
+
 # ---------- detectados ----------
 def _detectado(db: Session, uid: int, did: int) -> models.Detectado:
     d = db.query(models.Detectado).filter_by(id=did, usuario_id=uid).first()

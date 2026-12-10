@@ -1,6 +1,9 @@
 package co.edu.iub.mibolsillo.data.sms
 
 import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 // Datos que se sacan de un SMS bancario. El texto completo del SMS nunca sale del teléfono.
 data class DatosSms(
@@ -28,8 +31,15 @@ object SmsParser {
         RegexOption.IGNORE_CASE
     )
 
-    // Devuelve los datos del movimiento, o null si el SMS no tiene ninguno de los dos formatos
-    fun analizar(texto: String): DatosSms? {
+    // "NEQUI: Pagaste 12.080,00 en TIENDAS ARA" (no trae fecha: se usa la hora en que llegó el SMS)
+    private val patronSinFecha = Regex(
+        """^\s*([^:]{2,30}):\s*Pagaste\s+\$?\s*([\d.,]+)\s+(?:en|a)\s+(.+?)\s*\.?\s*$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    // Devuelve los datos del movimiento, o null si el SMS no tiene ninguno de los formatos.
+    // fechaSms = hora en que llegó el SMS (milisegundos); se usa cuando el texto no trae fecha.
+    fun analizar(texto: String, fechaSms: Long = System.currentTimeMillis()): DatosSms? {
         val limpio = texto.replace('\n', ' ').trim()
 
         patronBanco.find(limpio)?.let { m ->
@@ -53,6 +63,18 @@ object SmsParser {
                 comercio = m.groupValues[3].trim(),
                 fecha = convertirFecha(m.groupValues[4], m.groupValues[5]),
                 ultimosDigitos = m.groupValues[6]
+            )
+        }
+
+        patronSinFecha.find(limpio)?.let { m ->
+            val monto = convertirMonto(m.groupValues[2]) ?: return null
+            return DatosSms(
+                banco = m.groupValues[1].trim(),
+                tipoMovimiento = "COMPRA",
+                monto = monto,
+                comercio = m.groupValues[3].trim(),
+                fecha = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).format(Date(fechaSms)),
+                ultimosDigitos = null
             )
         }
 

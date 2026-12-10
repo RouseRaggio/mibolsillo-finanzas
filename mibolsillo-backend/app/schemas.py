@@ -256,12 +256,21 @@ class RemitenteIn(BaseModel):
     nombre: str
     remitente: str
 
-    @field_validator("nombre", "remitente")
+    @field_validator("nombre")
     @classmethod
-    def v_texto(cls, v):
+    def v_nombre(cls, v):
         v = (v or "").strip()
-        if not 1 <= len(v) <= 30:
-            raise ValueError("El nombre y el remitente deben tener entre 1 y 30 caracteres")
+        if not 2 <= len(v) <= 30:
+            raise ValueError("El nombre debe tener entre 2 y 30 caracteres")
+        return v
+
+    @field_validator("remitente")
+    @classmethod
+    def v_remitente(cls, v):
+        # Número corto del banco (890706), número largo (+573001234567) o nombre (Bancolombia)
+        v = (v or "").strip().replace(" ", "")
+        if not re.fullmatch(r"\+?[A-Za-z0-9]{3,20}", v):
+            raise ValueError("El remitente debe tener entre 3 y 20 letras o números, sin espacios ni símbolos")
         return v
 
 
@@ -276,9 +285,14 @@ class DetectadoIn(BaseModel):
     monto: int
     comercio: str
     fecha: datetime
-    ultimos_digitos: str = ""
+    ultimos_digitos: str | None = ""   # algunos SMS (Nequi) no traen tarjeta
     _v1 = field_validator("monto")(_monto)
     _v2 = field_validator("fecha")(_sin_zona)
+
+    @field_validator("ultimos_digitos")
+    @classmethod
+    def v_digitos(cls, v):
+        return v or ""
 
     @field_validator("hash", "banco", "comercio")
     @classmethod

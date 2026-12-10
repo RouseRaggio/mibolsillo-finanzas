@@ -9,5 +9,7 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>
         <domain includeSubdomains="false">localhost</domain>
+        <!-- IP del computador en el Wi-Fi, para probar en un celular fisico -->
+        <domain includeSubdomains="false">192.168.101.2</domain>
     </domain-config>
 </network-security-config>

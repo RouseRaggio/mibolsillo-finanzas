@@ -9,6 +9,7 @@ import co.edu.iub.mibolsillo.data.sms.LectorSms
 import co.edu.iub.mibolsillo.domain.model.Remitente
 import co.edu.iub.mibolsillo.domain.usecase.AgregarRemitenteUseCase
 import co.edu.iub.mibolsillo.domain.usecase.CambiarRemitenteUseCase
+import co.edu.iub.mibolsillo.domain.usecase.EliminarRemitenteUseCase
 import co.edu.iub.mibolsillo.domain.usecase.GuardarConfigSmsUseCase
 import co.edu.iub.mibolsillo.domain.usecase.ObtenerConfigSmsUseCase
 import co.edu.iub.mibolsillo.ui.state.SmsUiState
@@ -22,6 +23,7 @@ class SmsViewModel @Inject constructor(
     private val guardarConfigSmsUseCase: GuardarConfigSmsUseCase,
     private val cambiarRemitenteUseCase: CambiarRemitenteUseCase,
     private val agregarRemitenteUseCase: AgregarRemitenteUseCase,
+    private val eliminarRemitenteUseCase: EliminarRemitenteUseCase,
     private val lectorSms: LectorSms
 ) : ViewModel() {
 
@@ -84,18 +86,43 @@ class SmsViewModel @Inject constructor(
     }
 
     // POST /sms/remitentes
-    fun agregarRemitente(nombre: String, numero: String) {
-        if (nombre.isBlank() || numero.isBlank()) {
-            uiState = uiState.copy(error = "Escribe el nombre y el número del remitente")
+    // onAgregado se llama solo si el servidor lo guardó (la pantalla limpia el formulario)
+    fun agregarRemitente(nombre: String, numero: String, onAgregado: () -> Unit = {}) {
+        val numeroLimpio = numero.replace(" ", "")
+        if (nombre.isBlank() || numeroLimpio.isBlank()) {
+            uiState = uiState.copy(error = "Escribe el nombre y el número del remitente", mensaje = null)
             return
         }
-        uiState = uiState.copy(error = null)
+        uiState = uiState.copy(error = null, mensaje = null)
         viewModelScope.launch {
             try {
-                val nuevo = agregarRemitenteUseCase(nombre.trim(), numero.trim())
+                val nuevo = agregarRemitenteUseCase(nombre.trim(), numeroLimpio)
                 val config = uiState.config
                 if (config != null) {
-                    uiState = uiState.copy(config = config.copy(remitentes = config.remitentes + nuevo))
+                    uiState = uiState.copy(
+                        config = config.copy(remitentes = config.remitentes + nuevo),
+                        mensaje = "Se agregó ${nuevo.nombre} (${nuevo.remitente})"
+                    )
+                }
+                onAgregado()
+            } catch (e: Exception) {
+                uiState = uiState.copy(error = textoErrorApi(e))
+            }
+        }
+    }
+
+    // DELETE /sms/remitentes/{id}
+    fun eliminarRemitente(remitente: Remitente) {
+        uiState = uiState.copy(error = null, mensaje = null)
+        viewModelScope.launch {
+            try {
+                eliminarRemitenteUseCase(remitente.id)
+                val config = uiState.config
+                if (config != null) {
+                    uiState = uiState.copy(
+                        config = config.copy(remitentes = config.remitentes.filter { it.id != remitente.id }),
+                        mensaje = "Se eliminó ${remitente.nombre}"
+                    )
                 }
             } catch (e: Exception) {
                 uiState = uiState.copy(error = textoErrorApi(e))

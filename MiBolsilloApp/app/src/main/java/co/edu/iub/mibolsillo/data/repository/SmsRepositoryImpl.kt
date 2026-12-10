@@ -32,6 +32,10 @@ class SmsRepositoryImpl @Inject constructor(
         return api.agregarRemitente(sesion.encabezado(), RemitenteRequest(nombre, remitente)).toDomain()
     }
 
+    override suspend fun eliminarRemitente(id: Long) {
+        api.eliminarRemitente(sesion.encabezado(), id)
+    }
+
     override suspend fun cambiarRemitente(id: Long, activo: Boolean): Remitente {
         return api.cambiarRemitente(sesion.encabezado(), id, RemitenteActivoRequest(activo)).toDomain()
     }

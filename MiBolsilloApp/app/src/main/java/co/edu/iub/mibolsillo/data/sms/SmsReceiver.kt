@@ -46,9 +46,10 @@ class SmsReceiver : BroadcastReceiver() {
         if (partes.isNullOrEmpty()) return
         val direccion = partes[0].originatingAddress ?: return
         val texto = partes.joinToString("") { it.messageBody ?: "" }
+        val fecha = partes[0].timestampMillis
 
         // Si no parece un movimiento bancario, no se hace ninguna llamada de red
-        if (SmsParser.analizar(texto) == null) return
+        if (SmsParser.analizar(texto, fecha) == null) return
 
         // goAsync() da unos segundos extra para terminar el trabajo de red antes de que Android cierre el receptor
         val pendiente = goAsync()
@@ -58,7 +59,7 @@ class SmsReceiver : BroadcastReceiver() {
                 val config = obtenerConfig()
                 if (config.activa) {
                     val activos = config.remitentes.filter { it.activo }
-                    entrada.lectorSms().procesarSms(direccion, texto, activos)
+                    entrada.lectorSms().procesarSms(direccion, texto, activos, fecha)
                 }
             } catch (e: Exception) {
                 Log.e("SmsReceiver", "No se pudo registrar el SMS", e)

@@ -61,6 +61,7 @@ Objetos:
 | PUT | /sms/config | `{activa, modo}` | config |
 | POST | /sms/remitentes | `{nombre, remitente}` | 201 Remitente |
 | PUT | /sms/remitentes/{id} | `{activo}` | Remitente |
+| DELETE | /sms/remitentes/{id} | — | 204 |
 | POST | /sms/detectados | `{hash, banco, tipo_movimiento, monto, comercio, fecha, ultimos_digitos}` | 201 Detectado (si el hash ya existe: 200 con el existente; si modo AUTOMATICO queda REGISTRADO y crea el movimiento) |
 | GET | /sms/detectados?estado= | — | [Detectado] |
 | GET | /sms/detectados/{id} | — | Detectado |

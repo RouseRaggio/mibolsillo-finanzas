@@ -11,6 +11,7 @@ interface SmsRepository {
     suspend fun guardarConfig(activa: Boolean, modo: String): ConfigSms
     suspend fun agregarRemitente(nombre: String, remitente: String): Remitente
     suspend fun cambiarRemitente(id: Long, activo: Boolean): Remitente
+    suspend fun eliminarRemitente(id: Long)
     suspend fun enviarDetectado(detectado: NuevoDetectado): GastoDetectado
     suspend fun listarDetectados(estado: String?): List<GastoDetectado>
     suspend fun obtenerDetectado(id: Long): GastoDetectado

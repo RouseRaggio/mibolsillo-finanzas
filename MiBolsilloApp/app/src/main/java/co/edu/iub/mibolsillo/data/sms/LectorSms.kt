@@ -27,9 +27,9 @@ class LectorSms @Inject constructor(
 
         var enviados = 0
         var ultimoError: Exception? = null
-        for ((direccion, texto) in leerBandeja()) {
+        for ((direccion, texto, fecha) in leerBandeja()) {
             try {
-                if (procesarSms(direccion, texto, activos)) enviados++
+                if (procesarSms(direccion, texto, activos, fecha)) enviados++
             } catch (e: Exception) {
                 ultimoError = e
             }
@@ -41,11 +41,16 @@ class LectorSms @Inject constructor(
 
     // Revisa un SMS: si viene de un remitente activo y es un movimiento, lo envía al servidor.
     // Devuelve true si se envió. También lo usa SmsReceiver para los SMS que llegan en vivo.
-    suspend fun procesarSms(direccion: String, texto: String, remitentesActivos: List<Remitente>): Boolean {
+    suspend fun procesarSms(
+        direccion: String,
+        texto: String,
+        remitentesActivos: List<Remitente>,
+        fechaSms: Long = System.currentTimeMillis()
+    ): Boolean {
         val remitente = remitentesActivos.firstOrNull {
             SmsParser.coincideRemitente(direccion, it.remitente)
         } ?: return false
-        val datos = SmsParser.analizar(texto) ?: return false
+        val datos = SmsParser.analizar(texto, fechaSms) ?: return false
 
         enviarDetectadoUseCase(
             NuevoDetectado(
@@ -61,10 +66,10 @@ class LectorSms @Inject constructor(
         return true
     }
 
-    // Consulta la bandeja de entrada: devuelve pares (remitente, texto) de los últimos 30 días
-    private fun leerBandeja(): List<Pair<String, String>> {
+    // Consulta la bandeja de entrada: devuelve (remitente, texto, fecha) de los SMS de los últimos 30 días
+    private fun leerBandeja(): List<Triple<String, String, Long>> {
         val desde = System.currentTimeMillis() - 30L * 24 * 60 * 60 * 1000
-        val resultado = mutableListOf<Pair<String, String>>()
+        val resultado = mutableListOf<Triple<String, String, Long>>()
 
         val cursor = context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
@@ -76,10 +81,11 @@ class LectorSms @Inject constructor(
         cursor?.use {
             val colDireccion = it.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)
             val colTexto = it.getColumnIndexOrThrow(Telephony.Sms.BODY)
+            val colFecha = it.getColumnIndexOrThrow(Telephony.Sms.DATE)
             while (it.moveToNext()) {
                 val direccion = it.getString(colDireccion) ?: continue
                 val texto = it.getString(colTexto) ?: continue
-                resultado.add(direccion to texto)
+                resultado.add(Triple(direccion, texto, it.getLong(colFecha)))
             }
         }
         return resultado

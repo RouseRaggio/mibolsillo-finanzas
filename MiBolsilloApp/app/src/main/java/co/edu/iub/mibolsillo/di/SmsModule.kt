@@ -9,6 +9,7 @@ import co.edu.iub.mibolsillo.domain.repository.SmsRepository
 import co.edu.iub.mibolsillo.domain.usecase.AgregarRemitenteUseCase
 import co.edu.iub.mibolsillo.domain.usecase.BorrarHistorialUseCase
 import co.edu.iub.mibolsillo.domain.usecase.CambiarRemitenteUseCase
+import co.edu.iub.mibolsillo.domain.usecase.EliminarRemitenteUseCase
 import co.edu.iub.mibolsillo.domain.usecase.ConfirmarDetectadoUseCase
 import co.edu.iub.mibolsillo.domain.usecase.ConfirmarTodosUseCase
 import co.edu.iub.mibolsillo.domain.usecase.DeshacerMovimientoUseCase
@@ -63,6 +64,9 @@ abstract class SmsModule {
 
         @Provides
         fun provideAgregarRemitenteUseCase(repository: SmsRepository) = AgregarRemitenteUseCase(repository)
+
+        @Provides
+        fun provideEliminarRemitenteUseCase(repository: SmsRepository) = EliminarRemitenteUseCase(repository)
 
         @Provides
         fun provideEnviarDetectadoUseCase(repository: SmsRepository) = EnviarDetectadoUseCase(repository)

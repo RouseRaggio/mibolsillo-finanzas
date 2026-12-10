@@ -11,6 +11,7 @@ import co.edu.iub.mibolsillo.data.remote.response.DetectadoResponse
 import co.edu.iub.mibolsillo.data.remote.response.MovimientoCreadoResponse
 import co.edu.iub.mibolsillo.data.remote.response.RemitenteResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -41,6 +42,12 @@ interface SmsApi {
         @Path("id") id: Long,
         @Body cambio: RemitenteActivoRequest
     ): RemitenteResponse
+
+    @DELETE("sms/remitentes/{id}")
+    suspend fun eliminarRemitente(
+        @Header("Authorization") token: String,
+        @Path("id") id: Long
+    )
 
     @POST("sms/detectados")
     suspend fun enviarDetectado(

@@ -23,7 +23,7 @@ MiBolsillo/
 | 5 | Categorías | Lista por tipo, crear, editar, eliminar (no deja borrar si tiene movimientos) |
 | 6 | Reportes | Semana / Mes / Año, barras ingresos vs gastos, gastos por categoría |
 | 7 | Perfil | Editar datos, cambiar contraseña, notificaciones, modo oscuro, cerrar sesión |
-| 8 | Lectura de SMS | Activar (permiso), configurar remitentes, gastos detectados, revisar gasto |
+| 8 | Lectura de SMS | Activar (permiso), configurar, **Mis remitentes** (agregar, activar y eliminar los números que envían los SMS), gastos detectados, revisar gasto |
 | 9 | Asistente Bolsi | Chat con historial, sugerencias, deshacer y borrar historial |
 
 ## Tecnologías
@@ -59,6 +59,7 @@ Cada uno tiene un comentario corto en el código.
 | SHA-256 (`MessageDigest`) | `LectorSms` | Huella de remitente + fecha + monto para no registrar el mismo SMS dos veces |
 | `statusBarsPadding` / `navigationBarsPadding` / `imePadding` | Pantallas de SMS y chat | Que la barra de estado, la barra de gestos y el teclado no tapen el contenido |
 | `FlowRow` | `MovimientoFormScreen`, `RevisarGastoScreen` | Que los chips de categoría salten de renglón |
+| `OkHttpClient` con `readTimeout(60 s)` | `di/NetworkModule.kt` | Retrofit espera 10 s por defecto; Bolsi (Gemini) puede tardar más |
 | `LifecycleEventEffect(ON_RESUME)` | `ui/components/AlVolver.kt` | Recarga una pantalla (por ejemplo el panel) cada vez que el usuario vuelve a ella |
 | Gemini con *function calling* | Backend, `app/servicios/asistente.py` | El modelo pide datos a funciones del backend (resumen, gastos por categoría, registrar, metas) en vez de inventar cifras |
 
@@ -94,6 +95,10 @@ $env:GEMINI_API_KEY = "tu-clave"
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
+También puedes arrancarlo con `& .\iniciar_backend.ps1` (desde `mibolsillo-backend`): pide la clave sin mostrarla en pantalla y luego inicia uvicorn.
+
+Para probar en un celular por cable USB: cambia `BASE_URL` en `di/NetworkModule.kt` a `http://localhost:8000/`, conecta el teléfono y ejecuta `adb reverse tcp:8000 tcp:8000`.
+
 Sin la clave todo funciona menos Bolsi, que responde "El asistente no está configurado: falta GEMINI_API_KEY en el servidor". El modelo por defecto es `gemini-3.8-flash`; si Google lo cambia, define `GEMINI_MODEL` (por ejemplo `gemini-3.1-flash-lite`).
 
 ### 3. App
@@ -113,6 +118,17 @@ adb emu sms send 85432 'Billetera B: Pagaste $14.900 a APP DE TRANSPORTE el 09/1
 ```
 
 Los remitentes `891333` (Banco A) y `85432` (Billetera B) vienen activos por defecto; `87400` (Banco C) viene apagado.
+
+La app entiende tres formatos de SMS:
+
+| Formato | Ejemplo | Fecha |
+|---|---|---|
+| Banco | `Banco A le informa Compra por $85.400 en SUPERMERCADO CENTRAL 09/12/2026 12:41 T.Deb *4821` | La del texto |
+| Billetera | `Billetera B: Pagaste $14.900 a APP DE TRANSPORTE el 09/12/2026 08:05. Tarjeta *1290` | La del texto |
+| Sin fecha (Nequi) | `NEQUI: Pagaste 12.080,00 en TIENDAS ARA` | La hora en que llegó el SMS |
+
+Para leer los SMS de otro banco o billetera, agrega su número en **Perfil → Lectura de SMS → + Agregar o eliminar remitentes** (Nequi: `890706`).
+Prueba en el emulador: `adb emu sms send 890706 'NEQUI: Pagaste 12.080,00 en TIENDAS ARA'`.
 
 ## Pruebas realizadas
 

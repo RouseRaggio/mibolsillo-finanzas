@@ -5,7 +5,7 @@ from .. import models
 
 # palabra clave -> categoría (se revisan en este orden)
 PALABRAS = [
-    (("supermercado", "mercado", "restaurante", "almuerzo"), "Alimentación"),
+    (("supermercado", "mercado", "restaurante", "almuerzo", "tienda", "panaderia", "panadería"), "Alimentación"),
     (("taxi", "uber", "transporte", "bus", "gasolina"), "Transporte"),
     (("netflix", "cine", "spotify"), "Entretenimiento"),
     (("farmacia", "droguería", "drogueria"), "Salud"),

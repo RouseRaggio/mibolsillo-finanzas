@@ -29,6 +29,7 @@ import co.edu.iub.mibolsillo.ui.screens.CambiarContrasenaScreen
 import co.edu.iub.mibolsillo.ui.screens.CategoriaFormScreen
 import co.edu.iub.mibolsillo.ui.screens.CategoriasScreen
 import co.edu.iub.mibolsillo.ui.screens.ConfigSmsScreen
+import co.edu.iub.mibolsillo.ui.screens.RemitentesScreen
 import co.edu.iub.mibolsillo.ui.screens.EditarPerfilScreen
 import co.edu.iub.mibolsillo.ui.screens.GastosDetectadosScreen
 import co.edu.iub.mibolsillo.ui.screens.InicioScreen
@@ -67,6 +68,7 @@ object Rutas {
     const val SMS_ACTIVAR = "sms_activar"
     const val SMS_CONFIG = "sms_config"
     const val SMS_DETECTADOS = "sms_detectados"
+    const val SMS_REMITENTES = "sms_remitentes"
     const val SMS_REVISAR = "sms_revisar/{detectadoId}"
 
     fun movimientoForm(tipo: TipoMovimiento, id: Long? = null) =
@@ -264,8 +266,12 @@ fun AppNavigation() {
             composable(Rutas.SMS_CONFIG) {
                 ConfigSmsScreen(
                     onVolver = { navController.popBackStack() },
-                    onVerDetectados = { navController.navigate(Rutas.SMS_DETECTADOS) }
+                    onVerDetectados = { navController.navigate(Rutas.SMS_DETECTADOS) },
+                    onRemitentes = { navController.navigate(Rutas.SMS_REMITENTES) }
                 )
+            }
+            composable(Rutas.SMS_REMITENTES) {
+                RemitentesScreen(onVolver = { navController.popBackStack() })
             }
             composable(Rutas.SMS_DETECTADOS) {
                 GastosDetectadosScreen(
