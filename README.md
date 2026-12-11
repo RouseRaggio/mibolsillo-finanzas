@@ -2,6 +2,8 @@
 
 Proyecto del parcial final de COM29 (Diseño y Desarrollo de Aplicaciones para Dispositivos Móviles), hecho a partir de la propuesta `Propuesta_MiBolsillo_v2.pdf`.
 
+> **Entrega en dos repositorios:** la app está en https://github.com/RouseRaggio/mibolsillo-app (con la cuenta de prueba, las capturas y el manual) y el backend en https://github.com/RouseRaggio/mibolsillo-backend. Este repositorio guarda las dos partes juntas.
+
 MiBolsillo es una app Android para registrar ingresos y gastos, organizarlos por categorías y ver reportes. Tiene además dos funciones nuevas: registra gastos leyendo los SMS que envía el banco, y trae a **Bolsi**, un asistente con inteligencia artificial que responde preguntas sobre tus finanzas.
 
 ```
